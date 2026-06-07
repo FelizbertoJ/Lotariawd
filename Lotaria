@@ -1,0 +1,157 @@
+index.html
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerador de Combinações 1-90</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f4f6f9;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .container {
+            max-width: 500px;
+            width: 100%;
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+            text-align: center;
+        }
+        h1 { color: #007aff; font-size: 24px; margin-bottom: 5px; }
+        p { color: #666; font-size: 14px; margin-top: 0; }
+        .bolas-container {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 25px 0;
+        }
+        .bola {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #007aff, #0051a8);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 18px;
+            box-shadow: 0 4px 6px rgba(0,122,255,0.3);
+            animation: surgir 0.3s ease-out;
+        }
+        button {
+            background-color: #34c759;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+            transition: background 0.2s;
+        }
+        button:active { background-color: #28a745; }
+        .historico {
+            margin-top: 25px;
+            text-align: left;
+            max-height: 250px;
+            overflow-y: auto;
+            border-top: 1px solid #eee;
+            padding-top: 15px;
+        }
+        .historico h3 { font-size: 16px; margin-bottom: 10px; color: #555; }
+        .item-historico {
+            font-family: monospace;
+            font-size: 15px;
+            padding: 6px 0;
+            border-bottom: 1px dashed #eee;
+            color: #444;
+        }
+        @keyframes surgir {
+            0% { transform: scale(0); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Gerador Aleatório</h1>
+    <p>Combinações únicas de 5 números (1 a 90)</p>
+
+    <div class="bolas-container" id="resultado-bolas">
+        <div style="color: #aaa; font-style: italic;">Clica abaixo para gerar</div>
+    </div>
+
+    <button onclick="gerarCombinacao()">Gerar 5 Números</button>
+
+    <div class="historico">
+        <h3>Lista de Combinações Geradas:</h3>
+        <div id="lista-historico"></div>
+    </div>
+</div>
+
+<script>
+    // Usamos um Set global para garantir que não repetimos combinações idênticas entre cliques
+    const combinacoesAnteriores = new Set();
+    let contador = 1;
+
+    function gerarCombinacao() {
+        const TAMANHO = 5;
+        const MIN = 1;
+        const MAX = 90;
+        
+        let numeros = new Set();
+
+        // Loop que garante 5 números estritamente diferentes (ArrayList/Set)
+        while(numeros.size < TAMANHO) {
+            let num = Math.floor(Math.random() * (MAX - MIN + 1)) + MIN;
+            numeros.add(num);
+        }
+
+        // Converte para array e ordena de forma crescente
+        let arrayNumeros = Array.from(numeros).sort((a, b) => a - b);
+        let chaveJogo = arrayNumeros.join('-');
+
+        // Validação contra duplicados no histórico total
+        if (combinacoesAnteriores.has(chaveJogo)) {
+            // Se por extrema coincidência o jogo já saiu, tenta novamente
+            gerarCombinacao();
+            return;
+        }
+
+        // Regista o jogo no histórico de controlo
+        combinacoesAnteriores.add(chaveJogo);
+
+        // 1. Atualiza a interface visual (Bolas Animadas)
+        const containerBolas = document.getElementById('resultado-bolas');
+        containerBolas.innerHTML = '';
+        arrayNumeros.forEach(num => {
+            const bola = document.createElement('div');
+            bola.className = 'bola';
+            bola.innerText = num;
+            containerBolas.appendChild(bola);
+        });
+
+        // 2. Adiciona à lista final de combinações na tela
+        const listaHistorico = document.getElementById('lista-historico');
+        const item = document.createElement('div');
+        item.className = 'item-historico';
+        item.innerText = `Jogo #${contador++}: [ ${arrayNumeros.join(', ')} ]`;
+        
+        // Coloca o jogo mais recente no topo da lista
+        listaHistorico.insertBefore(item, listaHistorico.firstChild);
+    }
+</script>
+
+</body>
+</html>
